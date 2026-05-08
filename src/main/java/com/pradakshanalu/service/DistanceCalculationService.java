@@ -21,7 +21,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
-@RequiredArgsConstructor // <-- THIS IS CRITICAL FOR INJECTING locationRepo
+@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DistanceCalculationService {
 

@@ -2,11 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ═══════════════════════════════════════
-   Base & Typography
-   ═══════════════════════════════════════ */
+/* ================= BASE STYLES ================= */
+
 * {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 html {
@@ -14,82 +17,66 @@ html {
 }
 
 body {
-  margin: 0;
-  padding: 0;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  overflow: hidden;
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #FFFDF5;
+  /* PREMIUM TOUCH: Subtle silk/cloth texture instead of flat color */
+  background-image: radial-gradient(circle at 50% 50%, rgba(255, 140, 0, 0.03) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 20%, rgba(139, 0, 0, 0.02) 0%, transparent 40%);
+  background-attachment: fixed;
 }
 
-/* ═══════════════════════════════════════
-   Glass Morphism
-   ═══════════════════════════════════════ */
+/* PREMIUM TOUCH: Gold/Saffron text selection highlight */
+::selection {
+  background-color: rgba(255, 140, 0, 0.2);
+  color: #a14d00;
+}
+
+::-moz-selection {
+  background-color: rgba(255, 140, 0, 0.2);
+  color: #a14d00;
+}
+
+/* ================= COMPONENT UTILITIES ================= */
+
+.font-devotional {
+  font-family: 'Yatra One', serif;
+}
+
+/* Mobile App Safe Areas (Notch/Dynamic Island support) */
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Premium Glassmorphism Utility */
 .glass {
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
   border: 1px solid rgba(255, 255, 255, 0.5);
 }
 
 .glass-dark {
-  background: rgba(15, 23, 42, 0.78);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-/* ═══════════════════════════════════════
-   Leaflet Overrides
-   ═══════════════════════════════════════ */
-.leaflet-control-container {
-  display: none !important;
+/* Shimmer Loading Effect */
+.shimmer-bg {
+  background: linear-gradient(90deg, #ffecd2 25%, #fff7ed 50%, #ffecd2 75%);
+  background-size: 200% 100%;
+  animation: shimmer 2.5s linear infinite;
 }
 
-.leaflet-container {
-  background: #1a1a2e;
-}
+/* ================= CUSTOM SCROLLBARS ================= */
 
-/* ═══════════════════════════════════════
-   Custom Map Marker (Pulsing GPS dot)
-   ═══════════════════════════════════════ */
-.custom-map-marker {
-  width: 22px;
-  height: 22px;
-  background: #3b82f6;
-  border: 3px solid #fff;
-  border-radius: 50%;
-  position: relative;
-  box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.5);
-}
-
-.custom-map-marker::after {
-  content: '';
-  position: absolute;
-  top: -6px;
-  left: -6px;
-  right: -6px;
-  bottom: -6px;
-  border: 2px solid rgba(59, 130, 246, 0.6);
-  border-radius: 50%;
-  animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
-}
-
-@keyframes pulse-ring {
-  0% {
-    transform: scale(0.8);
-    opacity: 1;
-  }
-  100% {
-    transform: scale(2.5);
-    opacity: 0;
-  }
-}
-
-/* ═══════════════════════════════════════
-   Scrollbar
-   ═══════════════════════════════════════ */
 ::-webkit-scrollbar {
-  width: 4px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -97,157 +84,52 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 4px;
+  background: linear-gradient(180deg, #ffc966, #ff8c00);
+  border-radius: 10px;
 }
 
-.dark ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #ffb633, #e07800);
 }
 
-/* ═══════════════════════════════════════
-   Animations
-   ═══════════════════════════════════════ */
-@keyframes slideUp {
-  from {
-    transform: translateY(24px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
+/* ================= LEAFLET MAP OVERRIDES ================= */
+
+/* Hide default Leaflet Controls */
+.leaflet-control-container {
+  display: none !important;
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+/* Smooth popup styling if you ever add map popups */
+.leaflet-popup-content-wrapper {
+  border-radius: 16px !important;
+  box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1) !important;
+  font-family: 'Inter', sans-serif !important;
 }
 
-@keyframes scaleIn {
-  from {
-    transform: scale(0.88);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
+/* ================= FORM ELEMENT STYLING ================= */
 
-@keyframes floatSlow {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-12px);
-  }
-}
-
-@keyframes floatMedium {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
-@keyframes floatFast {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-.animate-slide-up {
-  animation: slideUp 0.4s ease-out forwards;
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.3s ease-out forwards;
-}
-
-.animate-scale-in {
-  animation: scaleIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-}
-
-.animate-float-slow {
-  animation: floatSlow 6s ease-in-out infinite;
-}
-
-.animate-float-medium {
-  animation: floatMedium 4s ease-in-out infinite;
-}
-
-.animate-float-fast {
-  animation: floatFast 3s ease-in-out infinite;
-}
-
-/* ═══════════════════════════════════════
-   Range Input Styling
-   ═══════════════════════════════════════ */
-input[type='range'] {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 4px;
-  border-radius: 2px;
-  background: #d1d5db;
+/* Elegant Focus States */
+input:focus, select:focus, textarea:focus {
   outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.2);
+  border-color: #ff8c00;
 }
 
-.dark input[type='range'] {
-  background: #374151;
-}
-
-input[type='range']::-webkit-slider-thumb {
+/* Remove number input spinners for a cleaner mobile look */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button {
   -webkit-appearance: none;
-  appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #f97316;
-  cursor: pointer;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-  transition: transform 0.15s ease;
+  margin: 0;
+}
+input[type=number] {
+  -moz-appearance: textfield;
 }
 
-input[type='range']::-webkit-slider-thumb:hover {
-  transform: scale(1.2);
+/* Custom Audio Player Styling */
+audio {
+  width: 100%;
+  border-radius: 12px;
 }
-
-input[type='range']::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #f97316;
-  cursor: pointer;
-  border: none;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
-}
-
-/* ═══════════════════════════════════════
-   Dark mode transitions
-   ═══════════════════════════════════════ */
-html.dark {
-  color-scheme: dark;
-}
-
-html.dark body {
-  background: #030712;
-}
-
-/* Smooth transition for theme-aware elements */
-.theme-transition,
-.theme-transition * {
-  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.2s ease !important;
+audio::-webkit-media-controls-panel {
+  background-color: white;
 }

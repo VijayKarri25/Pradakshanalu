@@ -2,53 +2,46 @@ import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 
 const WS_URL = import.meta.env.VITE_WS_URL || 'http://localhost:8080/ws';
-
 let stompClient = null;
 
-export const connectWebSocket = (sessionId, onLocationReceived, onRoundUpdate) => {
-  if (stompClient?.active) {
-    stompClient.deactivate();
-  }
-
+export const connectWebSocket = (sessionId, onLocation, onRound, onSession) => {
+  if (stompClient?.active) stompClient.deactivate();
   stompClient = new Client({
     webSocketFactory: () => new SockJS(WS_URL),
     reconnectDelay: 5000,
     heartbeatIncoming: 10000,
     heartbeatOutgoing: 10000,
-
     onConnect: () => {
-      console.log('WebSocket connected for session:', sessionId);
+      console.log('✅ WebSocket connected for session:', sessionId);
 
-      stompClient.subscribe(`/topic/session/${sessionId}/location`, (message) => {
+      stompClient.subscribe(`/topic/session/${sessionId}/location`, (m) => {
         try {
-          onLocationReceived(JSON.parse(message.body));
-        } catch (e) {
-          console.warn('Failed to parse location message:', e);
+          onLocation(JSON.parse(m.body));
+        } catch {
+          console.warn('⚠️ Failed to parse location:', m.body);
         }
       });
 
-      stompClient.subscribe(`/topic/session/${sessionId}/round-update`, (message) => {
+      stompClient.subscribe(`/topic/session/${sessionId}/round-update`, (m) => {
         try {
-          onRoundUpdate(JSON.parse(message.body));
-        } catch (e) {
-          console.warn('Failed to parse round update:', e);
+          onRound(JSON.parse(m.body));
+        } catch {
+          console.warn('⚠️ Failed to parse round-update:', m.body);
+        }
+      });
+
+      stompClient.subscribe(`/topic/session/${sessionId}/updates`, (m) => {
+        try {
+          onSession(JSON.parse(m.body));
+        } catch {
+          console.warn('⚠️ Failed to parse session update:', m.body);
         }
       });
     },
-
-    onStompError: (frame) => {
-      console.error('STOMP error:', frame.headers?.message);
-    },
-
-    onWebSocketClose: (event) => {
-      console.warn('WebSocket closed. Code:', event.code);
-    },
-
-    onWebSocketError: (event) => {
-      console.error('WebSocket native error:', event);
-    },
+    onStompError: (f) => console.error('❌ STOMP error:', f.headers?.message, f.body),
+    onWebSocketClose: (e) => console.warn('⚠️ WS closed. Code:', e.code),
+    onWebSocketError: (e) => console.error('❌ WS error:', e),
   });
-
   stompClient.activate();
 };
 
@@ -65,6 +58,6 @@ export const disconnectWebSocket = () => {
   if (stompClient?.active) {
     stompClient.deactivate();
     stompClient = null;
-    console.log('WebSocket disconnected');
+    console.log('🔌 WebSocket disconnected');
   }
 };
